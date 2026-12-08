@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InfraFix | Automated School Infrastructure Priority & Repair Tracker</title>
+  <style>
+    :root {
+      --bg-main: #f3f6fa;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #e2e8f0;
+      --brand-primary: #2563eb;
+      --brand-hover: #1d4ed8;
+      --critical-bg: #fee2e2;
+      --critical-text: #b91c1c;
+      --critical-border: #ef4444;
+      --high-bg: #ffedd5;
+      --high-text: #c2410c;
+      --high-border: #f97316;
+      --medium-bg: #fef3c7;
+      --medium-text: #b45309;
+      --medium-border: #f59e0b;
+      --resolved-bg: #dcfce7;
+      --resolved-text: #15803d;
+      --resolved-border: #22c55e;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--resolved-bg);
+      color: var(--resolved-text);
+      transition: all 0.25s ease;
+    }
+
+    .status-bar.offline {
+      background: #1e293b;
+      color: #fbbf24;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-toggle {
+      background: rgba(0, 0, 0, 0.12);
+      border: none;
+      color: inherit;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .navbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+    }
+
+    .logo span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .role-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--brand-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+    }
+
+    .container.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      height: fit-content;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .qr-badge {
+      background: #eff6ff;
+      color: var(--brand-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .voice-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+
+    .voice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .lang-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      background: #fff;
+      color: var(--text-primary);
+    }
+
+    .mic-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .mic-btn.recording {
+      background: #dc2626;
+      animation: pulse 1.1s infinite;
+      transform: scale(1.06);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .voice-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .voice-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--brand-primary);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .photo-preview {
+      margin-top: 6px;
+      max-height: 110px;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar-input {
+      padding: 7px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ticket-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 6px solid var(--critical-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .ticket-card.high { border-left-color: var(--high-border); }
+    .ticket-card.medium { border-left-color: var(--medium-border); }
+    .ticket-card.resolved { border-left-color: var(--resolved-border); }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ticket-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .ticket-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .priority-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      background: var(--critical-bg);
+      color: var(--critical-text);
+    }
+
+    .sla-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #991b1b;
+      color: #fff;
+    }
+
+    .ticket-card.high .priority-badge {
+      background: var(--high-bg);
+      color: var(--high-text);
+    }
+
+    .ticket-card.medium .priority-badge {
+      background: var(--medium-bg);
+      color: var(--medium-text);
+    }
+
+    .ticket-card.resolved .priority-badge {
+      background: var(--resolved-bg);
+      color: var(--resolved-text);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .proof-slot {
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .proof-slot img {
+      display: block;
+      width: 100%;
+      max-height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .proof-before {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .proof-after-pending {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      color: var(--brand-primary);
+      cursor: pointer;
+    }
+
+    .proof-after-pending:hover {
+      background: #eff6ff;
+    }
+
+    .proof-after-done {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .qr-card {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    .qr-card img {
+      width: 140px;
+      height: 140px;
+      margin: 8px auto;
+      display: block;
+      background: #fff;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 200;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .proof-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .status-bar, .navbar, .container, .toast {
+        display: none !important;
+      }
+      .modal-backdrop.open {
+        position: static;
+        background: none;
+      }
+      .modal {
+        box-shadow: none;
+        max-height: none;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="statusBar" class="status-bar">
+    <span id="statusText">● Online &amp; Live Synced — Shared Board Ready (0 queued)</span>
+    <div class="status-actions">
+      <button class="status-toggle" onclick="syncNow()">↻ Sync Now</button>
+      <button class="status-toggle" onclick="toggleSimulatedOffline()">Simulate Offline / Sync</button>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="logo">🛠️ InfraFix <span>Automated School Repair &amp; Priority Engine</span></div>
+    <div class="role-tabs">
+      <button class="tab-btn active" onclick="switchRole('admin', this)">Admin Priority Board</button>
+      <button class="tab-btn" onclick="switchRole('tech', this)">Technician Proof View</button>
+      <button class="tab-btn" onclick="switchRole('audit', this)">Public Audit</button>
+    </div>
+  </header>
+
+  <main id="mainContainer" class="container">
+    <!-- Left Column: QR Room, Voice Auto-Triage & Photo Intake -->
+    <section id="intakeCard" class="card">
+      <div class="card-header">
+        <h2>Quick Fault Triage</h2>
+        <span id="qrBadge" class="qr-badge">QR: BLOCK-B / LAB-2</span>
+      </div>
+
+      <div class="voice-box">
+        <div class="voice-top">
+          <span style="font-size:0.74rem;font-weight:700;color:#475569;">🎙️ Live Speech Auto-Triage</span>
+          <select id="voiceLang" class="lang-select" title="Speech recognition language">
+            <option value="en-IN">English (IN)</option>
+            <option value="en-US">English (US)</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="kn-IN">Kannada</option>
+          </select>
+        </div>
+        <button id="micBtn" type="button" class="mic-btn" onclick="triggerVoiceTriage()" title="Tap to speak fault">🎤</button>
+        <div id="voiceStatus" class="voice-status">Tap Mic for Voice Auto-Triage</div>
+        <div id="voiceSub" class="voice-sub">Auto-classifies category, safety score &amp; cost</div>
+      </div>
+
+      <form onsubmit="submitReport(event)">
+        <div class="form-group">
+          <label>Scanned Classroom / Lab QR Tag</label>
+          <select id="roomInput" class="form-control" onchange="updateRoomMeta()">
+            <option value="BLOCK-B / LAB-2" data-students="60">BLOCK-B / LAB-2 (Computer Lab • 60 Students)</option>
+            <option value="BLOCK-A / ROOM-104" data-students="45">BLOCK-A / ROOM-104 (Lecture Hall • 45 Students)</option>
+            <option value="BLOCK-C / WASHROOM-1" data-students="80">BLOCK-C / WASHROOM-1 (Sanitation • 80 Students)</option>
+            <option value="ADMIN / CORRIDOR-2" data-students="15">ADMIN / CORRIDOR-2 (Hallway • 15 Students)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span>Issue Summary</span>
+            <button type="button" class="btn-secondary" style="padding:2px 8px;font-size:0.72rem;" onclick="autoClassifyCurrentTitle()">⚡ Auto-Classify</button>
+          </label>
+          <input id="titleInput" type="text" class="form-control" placeholder="Describe or speak fault (e.g. burst pipe leaking)" oninput="onTitleInput()" required />
+        </div>
+
+        <div class="form-group">
+          <label>Fault Category <span id="assigneePreview" style="color:#2563eb;"></span></label>
+          <select id="categoryInput" class="form-control" onchange="updateFormEstimates()">
+            <option value="Electrical">⚡ Electrical &amp; Fire Hazard</option>
+            <option value="Plumbing">🚰 Plumbing &amp; Water</option>
+            <option value="Structural">🧱 Structural / Furniture</option>
+            <option value="ICT">💻 Lab / ICT Equipment</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span>Safety Risk (1–10)</span>
+            <span id="costPreview" style="color:#0f172a;">Est. ₹900</span>
+          </label>
+          <input id="safetyInput" type="number" min="1" max="10" value="8" class="form-control" oninput="updateFormEstimates()" required />
+        </div>
+
+        <div class="form-group">
+          <label>Before Damage Photo (Camera / File)</label>
+          <input id="beforePhotoInput" type="file" accept="image/*" capture="environment" class="form-control" onchange="handleBeforePhoto(event)" />
+          <img id="beforePhotoPreview" class="photo-preview" alt="Before damage preview" />
+        </div>
+
+        <button type="submit" class="btn-primary">Submit &amp; Auto-Route Ticket</button>
+      </form>
+    </section>
+
+    <!-- Right Column: KPIs, Automation Controls & Role-Specific Board -->
+    <section>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div id="kpiCritical" class="kpi-value" style="color: #b91c1c;">0</div>
+          <div class="kpi-label">Critical Priority (&ge; 80)</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiMerged" class="kpi-value" style="color: #2563eb;">0</div>
+          <div class="kpi-label">Duplicates Auto-Merged</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiVerified" class="kpi-value" style="color: #15803d;">0%</div>
+          <div class="kpi-label">Photo-Verified Fixes</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiBudget" class="kpi-value" style="color: #0f172a;">₹0</div>
+          <div class="kpi-label">Open Est. Repair Budget</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="searchInput" type="text" class="toolbar-input" placeholder="Search room, ticket, issue..." oninput="renderTickets()" />
+          <select id="filterCategory" class="toolbar-input" onchange="renderTickets()">
+            <option value="ALL">All Categories</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Structural">Structural</option>
+            <option value="ICT">ICT</option>
+          </select>
+          <select id="filterTeam" class="toolbar-input" onchange="renderTickets()" style="display:none;">
+            <option value="ALL">All Technicians</option>
+            <option value="Ramesh K.">Ramesh K. (Electrical)</option>
+            <option value="Suresh M.">Suresh M. (Plumbing)</option>
+            <option value="Kiran P.">Kiran P. (Structural)</option>
+            <option value="Anitha R.">Anitha R. (ICT)</option>
+          </select>
+          <label id="openOnlyWrap" style="display:none;font-size:0.8rem;font-weight:600;gap:5px;align-items:center;">
+            <input id="openOnlyToggle" type="checkbox" checked onchange="renderTickets()" /> Open jobs only
+          </label>
+        </div>
+
+        <div id="adminActions" class="toolbar-group">
+          <button type="button" class="btn-secondary" onclick="openQrModal()">📱 QR Stickers</button>
+          <button type="button" class="btn-secondary" onclick="openSettingsModal()">⚙️ Automation Rules</button>
+          <button type="button" class="btn-secondary" onclick="exportAuditCsv()">⬇️ Export CSV</button>
+        </div>
+      </div>
+
+      <div id="ticketList" class="ticket-list"></div>
+    </section>
+  </main>
+
+  <!-- Technician Photo Proof Modal -->
+  <div id="verifyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="verifyModalTitle">Verify Repair with Live Proof</h3>
+        <button type="button" class="btn-secondary" onclick="closeModal('verifyModal')">✕ Close</button>
+      </div>
+      <form onsubmit="submitVerifyProof(event)">
+        <input id="verifyTicketId" type="hidden" />
+        <div class="form-group">
+          <label>Technician Name</label>
+          <input id="verifyTechName" type="text" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>After-Fix Photo (Camera / File)</label>
+          <input id="afterPhotoInput" type="file" accept="image/*" capture="environment" class="form-control" onchange="handleAfterPhoto(event)" />
+          <img id="afterPhotoPreview" class="photo-preview" alt="After repair preview" />
+        </div>
+        <div class="form-group">
+          <label>Repair Notes</label>
+          <input id="verifyNotes" type="text" class="form-control" placeholder="e.g., Replaced damaged 15A socket and insulated wire" />
+        </div>
+        <button type="submit" class="btn-primary">✓ Log Audit Timestamp &amp; Close Ticket</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Room QR Code Modal -->
+  <div id="qrModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Printable Classroom QR Stickers</h3>
+        <div class="toolbar-group no-print">
+          <button type="button" class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+          <button type="button" class="btn-secondary" onclick="closeModal('qrModal')">✕ Close</button>
+        </div>
+      </div>
+      <p class="no-print" style="font-size:0.84rem;color:#475569;margin-bottom:14px;">
+        Scanning a sticker opens InfraFix with that room pre-selected via <code>?room=...</code>.
+      </p>
+      <div id="qrGrid" class="qr-grid"></div>
+    </div>
+  </div>
+
+  <!-- Automation Rules Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Automation &amp; SLA Rules</h3>
+        <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">✕ Close</button>
+      </div>
+      <form onsubmit="saveAutomationSettings(event)">
+        <div class="form-group">
+          <label>SLA Breach Threshold (Hours before escalation badge)</label>
+          <input id="settingSlaHours" type="number" min="1" max="720" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Critical Priority Alert Score (1–100)</label>
+          <input id="settingCriticalThreshold" type="number" min="1" max="100" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Alert Webhook URL (Optional: n8n / Slack / Discord / Custom)</label>
+          <input id="settingWebhookUrl" type="url" class="form-control" placeholder="https://example.com/webhook/infrafix" />
+        </div>
+        <button type="submit" class="btn-primary">Save Automation Rules</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CACHE_KEY = "infrafix_tickets_cache_v2";
+    const QUEUE_KEY = "infrafix_offline_queue_v2";
+
+    const CATEGORY_ASSIGNEES = {
+      Electrical: "Ramesh K. (Electrical Lead)",
+      Plumbing: "Suresh M. (Plumbing & Water)",
+      Structural: "Kiran P. (Civil & Furniture)",
+      ICT: "Anitha R. (ICT & Lab Support)"
+    };
+
+    const CATEGORY_BASE_COST = {
+      Electrical: 750,
+      Plumbing: 1100,
+      Structural: 650,
+      ICT: 1500
+    };
+
+    let simulatedOffline = false;
+    let currentRole = "admin";
+    let pendingBeforePhoto = "";
+    let pendingAfterPhoto = "";
+    let activeRecognition = null;
+
+    let settings = {
+      webhookUrl: "",
+      slaHours: 48,
+      criticalThreshold: 80
+    };
+
+    let tickets = loadJson(CACHE_KEY, []);
+    let offlineQueue = loadJson(QUEUE_KEY, []);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(tickets));
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+      } catch {
+        showToast("Local storage full — clear old photos if offline.");
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function effectiveOnline() {
+      return navigator.onLine && !simulatedOffline;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
+
+    function computeDaysPending(createdAt) {
+      const ts = Date.parse(createdAt);
+      if (Number.isNaN(ts)) return 0;
+      return Math.max(0, Math.round(((Date.now() - ts) / 86400000) * 10) / 10);
+    }
+
+    function computePriority(t) {
+      const days = typeof t.daysPending === "number" ? t.daysPending : computeDaysPending(t.createdAt);
+      const safetyScore = (Math.min(Math.max(Number(t.safety || 5), 1), 10) / 10) * 40;
+      const studentScore = Math.min(Number(t.students || 30) / 60, 1) * 30;
+      const crowdScore = Math.min(Number(t.reports || 1) / 5, 1) * 20;
+      const ageScore = Math.min(days / 7, 1) * 10;
+      return Math.round(safetyScore + studentScore + crowdScore + ageScore);
+    }
+
+    function estimateCost(category, title, safety) {
+      const base = CATEGORY_BASE_COST[category] || 700;
+      const lower = (title || "").toLowerCase();
+      let multiplier = 1.0;
+      if (/(burst|flood|projector|panel|main)/.test(lower)) multiplier += 0.45;
+      else if (/(wire|switch|pipe|glass|router)/.test(lower)) multiplier += 0.15;
+      if (Number(safety) >= 9) multiplier += 0.25;
+      return Math.round((base * multiplier) / 50) * 50;
+    }
+
+    function classifyFaultText(text) {
+      const lower = text.toLowerCase();
+      let category = document.getElementById("categoryInput").value;
+      let safety = 5;
+
+      if (/(wire|spark|shock|switch|socket|fan|light|power|mcb|fire|short)/.test(lower)) {
+        category = "Electrical";
+        safety = /(spark|shock|live|fire|smoke|exposed)/.test(lower) ? 9 : 7;
+      } else if (/(pipe|water|leak|flood|tap|toilet|washroom|drain|sink)/.test(lower)) {
+        category = "Plumbing";
+        safety = /(burst|flood|slip|sewage)/.test(lower) ? 8 : 6;
+      } else if (/(pc|computer|projector|wifi|network|keyboard|monitor|printer|lab)/.test(lower)) {
+        category = "ICT";
+        safety = /(spark|smoke)/.test(lower) ? 8 : 4;
+      } else if (/(window|glass|door|chair|desk|wall|ceiling|bench|latch|crack)/.test(lower)) {
+        category = "Structural";
+        safety = /(glass|collapse|ceiling|sharp|fall)/.test(lower) ? 8 : 5;
+      }
+
+      return { category, safety };
+    }
+
+    function autoClassifyCurrentTitle(quiet = false) {
+      const title = document.getElementById("titleInput").value.trim();
+      if (!title) {
+        if (!quiet) showToast("Type or speak a fault summary first.");
+        return;
+      }
+      const result = classifyFaultText(title);
+      document.getElementById("categoryInput").value = result.category;
+      document.getElementById("safetyInput").value = result.safety;
+      updateFormEstimates();
+      if (!quiet) showToast(`Auto-classified: ${result.category} (Safety ${result.safety}/10)`);
+    }
+
+    function onTitleInput() {
+      const title = document.getElementById("titleInput").value.trim();
+      if (title.length >= 6) {
+        const result = classifyFaultText(title);
+        document.getElementById("categoryInput").value = result.category;
+        document.getElementById("safetyInput").value = result.safety;
+      }
+      updateFormEstimates();
+    }
+
+    function updateFormEstimates() {
+      const category = document.getElementById("categoryInput").value;
+      const title = document.getElementById("titleInput").value;
+      const safety = Number(document.getElementById("safetyInput").value || 5);
+      const cost = estimateCost(category, title, safety);
+      document.getElementById("costPreview").textContent = `Est. ₹${cost}`;
+      document.getElementById("assigneePreview").textContent =
+        `→ ${CATEGORY_ASSIGNEES[category] || "Maintenance"}`;
+    }
+
+    function updateRoomMeta() {
+      const room = document.getElementById("roomInput").value;
+      document.getElementById("qrBadge").textContent = "QR: " + room;
+    }
+
+    function applyRoomFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get("room");
+      if (!roomParam) return;
+      const select = document.getElementById("roomInput");
+      const matched = Array.from(select.options).find(
+        opt => opt.value.toLowerCase() === roomParam.trim().toLowerCase()
+      );
+      if (matched) {
+        select.value = matched.value;
+        updateRoomMeta();
+        showToast(`QR tag detected: ${matched.value}`);
+      }
+    }
+
+    function triggerVoiceTriage() {
+      const btn = document.getElementById("micBtn");
+      const status = document.getElementById("voiceStatus");
+      const sub = document.getElementById("voiceSub");
+      const lang = document.getElementById("voiceLang").value;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRec) {
+        simulateFallbackVoice();
+        return;
+      }
+
+      if (activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = lang;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      btn.classList.add("recording");
+      status.textContent = "Listening... Speak fault clearly";
+      sub.textContent = `Language: ${lang} (tap mic again to stop)`;
+
+      let finalTranscript = "";
+
+      rec.onresult = event => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += text + " ";
+          else interim += text;
+        }
+        const combined = (finalTranscript + interim).trim();
+        if (combined) {
+          document.getElementById("titleInput").value = combined;
+          autoClassifyCurrentTitle(true);
+        }
+      };
+
+      rec.onerror = () => {
+        btn.classList.remove("recording");
+        activeRecognition = null;
+        simulateFallbackVoice();
+      };
+
+      rec.onend = () => {
+        btn.classList.remove("recording");
+        activeRecognition = null;
+        if (finalTranscript.trim()) {
+          status.textContent = "✓ Voice Transcribed & Classified";
+          sub.textContent = `Detected: ${document.getElementById("categoryInput").value}`;
+          showToast("Voice note auto-classified!");
+        } else {
+          status.textContent = "Tap Mic for Voice Auto-Triage";
+          sub.textContent = "Auto-classifies category, safety score & cost";
+        }
+      };
+
+      rec.start();
+    }
+
+    function simulateFallbackVoice() {
+      const btn = document.getElementById("micBtn");
+      const status = document.getElementById("voiceStatus");
+      const sub = document.getElementById("voiceSub");
+      btn.classList.add("recording");
+      status.textContent = "Listening (Demo Fallback)...";
+      sub.textContent = "Browser speech unavailable; running keyword triage";
+
+      setTimeout(() => {
+        btn.classList.remove("recording");
+        document.getElementById("titleInput").value =
+          "Sparking Ceiling Fan Regulator & Loose Wire";
+        autoClassifyCurrentTitle(true);
+        status.textContent = "✓ AI Voice Triage Complete";
+        sub.textContent = "Detected: Electrical hazard in selected room";
+        showToast("Voice triage auto-classified!");
+      }, 1100);
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.onload = () => {
+            const maxWidth = 640;
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBeforePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      const preview = document.getElementById("beforePhotoPreview");
+      if (!file) {
+        pendingBeforePhoto = "";
+        preview.style.display = "none";
+        return;
+      }
+      pendingBeforePhoto = await compressImageFile(file);
+      preview.src = pendingBeforePhoto;
+      preview.style.display = "block";
+    }
+
+    async function handleAfterPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      const preview = document.getElementById("afterPhotoPreview");
+      if (!file) {
+        pendingAfterPhoto = "";
+        preview.style.display = "none";
+        return;
+      }
+      pendingAfterPhoto = await compressImageFile(file);
+      preview.src = pendingAfterPhoto;
+      preview.style.display = "block";
+    }
+
+    function updateStatusBanner() {
+      const bar = document.getElementById("statusBar");
+      const text = document.getElementById("statusText");
+      if (!effectiveOnline()) {
+        bar.classList.add("offline");
+        text.textContent =
+          `⚠ Offline Mode — Reports cached locally (${offlineQueue.length} queued)`;
+      } else {
+        bar.classList.remove("offline");
+        text.textContent =
+          `● Online & Live Synced — Shared Board Ready (${offlineQueue.length} queued)`;
+      }
+    }
+
+    async function toggleSimulatedOffline() {
+      simulatedOffline = !simulatedOffline;
+      updateStatusBanner();
+      if (effectiveOnline()) {
+        await flushOfflineQueue();
+        await fetchTicketsFromServer();
+      } else {
+        showToast("Offline simulation active. New tickets will queue locally.");
+      }
+      renderTickets();
+    }
+
+    async function syncNow() {
+      if (!effectiveOnline()) {
+        showToast("Currently offline — reconnect to sync queued tickets.");
+        return;
+      }
+      await flushOfflineQueue();
+      await fetchTicketsFromServer();
+      showToast("Board synced with server.");
+    }
+
+    async function fetchTicketsFromServer() {
+      if (!effectiveOnline()) return;
+      try {
+        const res = await fetch("/api/tickets");
+        if (!res.ok) return;
+        const data = await res.json();
+        tickets = data.tickets || [];
+        if (data.settings) settings = data.settings;
+        saveLocalState();
+        renderTickets();
+      } catch {
+        // Keep cached tickets when server is unreachable
+      }
+    }
+
+    async function flushOfflineQueue() {
+      if (!effectiveOnline() || offlineQueue.length === 0) return;
+      const remaining = [];
+      let syncedCount = 0;
+      for (const item of offlineQueue) {
+        try {
+          const res = await fetch("/api/tickets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+          if (res.ok) syncedCount += 1;
+          else remaining.push(item);
+        } catch {
+          remaining.push(item);
+        }
+      }
+      offlineQueue = remaining;
+      saveLocalState();
+      updateStatusBanner();
+      if (syncedCount > 0) {
+        showToast(`Auto-synced ${syncedCount} offline report(s)!`);
+      }
+    }
+
+    async function submitReport(e) {
+      e.preventDefault();
+      const roomSelect = document.getElementById("roomInput");
+      const room = roomSelect.value;
+      const students = Number(roomSelect.options[roomSelect.selectedIndex].dataset.students);
+      const category = document.getElementById("categoryInput").value;
+      const title = document.getElementById("titleInput").value.trim();
+      const safety = Number(document.getElementById("safetyInput").value);
+
+      const payload = {
+        room,
+        category,
+        title,
+        safety,
+        students,
+        source: activeRecognition ? "QR + Voice" : "QR Mobile",
+        beforeLabel: pendingBeforePhoto
+          ? `Live photo captured (${new Date().toLocaleTimeString()})`
+          : "Reported via QR Mobile Triage",
+        beforePhoto: pendingBeforePhoto,
+        createdAt: new Date().toISOString()
+      };
+
+      if (!effectiveOnline()) {
+        offlineQueue.push(payload);
+        saveLocalState();
+        updateStatusBanner();
+        showToast("Saved offline! Will auto-sync when online.");
+      } else {
+        try {
+          const res = await fetch("/api/tickets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Server error");
+          const result = await res.json();
+          await fetchTicketsFromServer();
+          if (result.merged) {
+            showToast(`Duplicate clustered into ${result.ticket.id}! Priority boosted.`);
+          } else if (result.webhookTriggered) {
+            showToast(`Critical ticket ${result.ticket.id} created & alert webhook sent!`);
+          } else {
+            showToast(`Ticket ${result.ticket.id} routed to ${result.ticket.assignedTo}`);
+          }
+        } catch {
+          offlineQueue.push(payload);
+          saveLocalState();
+          updateStatusBanner();
+          showToast("Server unreachable — queued offline for auto-sync.");
+        }
+      }
+
+      document.getElementById("titleInput").value = "";
+      document.getElementById("beforePhotoInput").value = "";
+      document.getElementById("beforePhotoPreview").style.display = "none";
+      pendingBeforePhoto = "";
+      updateFormEstimates();
+      renderTickets();
+    }
+
+    function openVerifyModal(ticketId) {
+      const ticket = tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      pendingAfterPhoto = "";
+      document.getElementById("verifyTicketId").value = ticket.id;
+      document.getElementById("verifyModalTitle").textContent =
+        `Verify ${ticket.id} — ${ticket.room}`;
+      document.getElementById("verifyTechName").value =
+        ticket.assignedTo || CATEGORY_ASSIGNEES[ticket.category] || "Technician";
+      document.getElementById("afterPhotoInput").value = "";
+      document.getElementById("afterPhotoPreview").style.display = "none";
+      document.getElementById("verifyNotes").value = "";
+      document.getElementById("verifyModal").classList.add("open");
+    }
+
+    async function submitVerifyProof(e) {
+      e.preventDefault();
+      const id = document.getElementById("verifyTicketId").value;
+      const resolvedBy = document.getElementById("verifyTechName").value.trim();
+      const notes = document.getElementById("verifyNotes").value.trim();
+
+      if (!effectiveOnline()) {
+        const localTicket = tickets.find(t => t.id === id);
+        if (localTicket) {
+          localTicket.status = "Resolved";
+          localTicket.afterVerified = true;
+          localTicket.afterPhoto = pendingAfterPhoto;
+          localTicket.afterTimestamp = new Date().toISOString();
+          localTicket.resolvedBy = resolvedBy;
+          localTicket.notes = notes || "Verified locally";
+          saveLocalState();
+        }
+        closeModal("verifyModal");
+        renderTickets();
+        showToast(`${id} marked resolved locally.`);
+        return;
+      }
+
+      const res = await fetch(`/api/tickets/${encodeURIComponent(id)}/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          afterPhoto: pendingAfterPhoto,
+          resolvedBy,
+          notes
+        })
+      });
+      if (res.ok) {
+        await fetchTicketsFromServer();
+        closeModal("verifyModal");
+        showToast(`${id} verified with timestamped proof!`);
+      } else {
+        showToast("Failed to verify ticket.");
+      }
+    }
+
+    async function deleteTicket(id) {
+      if (!effectiveOnline()) {
+        showToast("Reconnect to delete tickets from shared server.");
+        return;
+      }
+      const res = await fetch(`/api/tickets/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        await fetchTicketsFromServer();
+        showToast(`Deleted ${id}`);
+      }
+    }
+
+    function openQrModal() {
+      const select = document.getElementById("roomInput");
+      const baseUrl = window.location.origin + window.location.pathname;
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = Array.from(select.options).map(opt => {
+        const deepLink = `${baseUrl}?room=${encodeURIComponent(opt.value)}`;
+        const qrSrc = `/api/qr.svg?data=${encodeURIComponent(deepLink)}`;
+        return `
+          <div class="qr-card">
+            <strong>${escapeHtml(opt.value)}</strong>
+            <div style="font-size:0.74rem;color:#475569;">${escapeHtml(opt.dataset.students)} Students</div>
+            <img src="${qrSrc}" alt="QR for ${escapeHtml(opt.value)}" />
+            <div class="no-print" style="display:flex;gap:6px;justify-content:center;">
+              <button type="button" class="btn-secondary" onclick="copyText('${escapeHtml(deepLink)}')">Copy Link</button>
+              <a class="btn-secondary" style="text-decoration:none;" href="${escapeHtml(deepLink)}">Test</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      showToast("Room QR link copied!");
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settingSlaHours").value = settings.slaHours || 48;
+      document.getElementById("settingCriticalThreshold").value = settings.criticalThreshold || 80;
+      document.getElementById("settingWebhookUrl").value = settings.webhookUrl || "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    async function saveAutomationSettings(e) {
+      e.preventDefault();
+      const next = {
+        slaHours: Number(document.getElementById("settingSlaHours").value),
+        criticalThreshold: Number(document.getElementById("settingCriticalThreshold").value),
+        webhookUrl: document.getElementById("settingWebhookUrl").value.trim()
+      };
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        settings = data.settings;
+        closeModal("settingsModal");
+        await fetchTicketsFromServer();
+        showToast("Automation & SLA rules saved!");
+      } else {
+        showToast("Could not save settings.");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function exportAuditCsv() {
+      if (effectiveOnline()) {
+        window.location.href = "/api/export.csv";
+        return;
+      }
+      showToast("Connect to server to download full CSV report.");
+    }
+
+    function switchRole(role, btnEl) {
+      currentRole = role;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+
+      const intakeCard = document.getElementById("intakeCard");
+      const mainContainer = document.getElementById("mainContainer");
+      const filterTeam = document.getElementById("filterTeam");
+      const openOnlyWrap = document.getElementById("openOnlyWrap");
+      const adminActions = document.getElementById("adminActions");
+
+      if (role === "audit") {
+        intakeCard.style.display = "none";
+        mainContainer.classList.add("full-width");
+        filterTeam.style.display = "none";
+        openOnlyWrap.style.display = "none";
+        adminActions.style.display = "none";
+      } else if (role === "tech") {
+        intakeCard.style.display = "block";
+        mainContainer.classList.remove("full-width");
+        filterTeam.style.display = "inline-block";
+        openOnlyWrap.style.display = "inline-flex";
+        adminActions.style.display = "none";
+      } else {
+        intakeCard.style.display = "block";
+        mainContainer.classList.remove("full-width");
+        filterTeam.style.display = "none";
+        openOnlyWrap.style.display = "none";
+        adminActions.style.display = "flex";
+      }
+      renderTickets();
+    }
+
+    function renderTickets() {
+      const listEl = document.getElementById("ticketList");
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const catFilter = document.getElementById("filterCategory").value;
+      const teamFilter = document.getElementById("filterTeam").value;
+      const openOnly = currentRole === "tech" && document.getElementById("openOnlyToggle").checked;
+
+      const sortedAll = [...tickets].sort((a, b) => {
+        if (a.status === "Resolved" && b.status !== "Resolved") return 1;
+        if (a.status !== "Resolved" && b.status === "Resolved") return -1;
+        return computePriority(b) - computePriority(a);
+      });
+
+      const criticalCount = sortedAll.filter(
+        t => t.status !== "Resolved" && computePriority(t) >= (settings.criticalThreshold || 80)
+      ).length;
+      const mergedCount = sortedAll.reduce((sum, t) => sum + Math.max(0, (t.reports || 1) - 1), 0);
+      const resolvedCount = sortedAll.filter(t => t.afterVerified).length;
+      const verifiedPct = sortedAll.length ? Math.round((resolvedCount / sortedAll.length) * 100) : 0;
+      const openBudget = sortedAll
+        .filter(t => t.status !== "Resolved")
+        .reduce((sum, t) => sum + Number(t.cost || 0), 0);
+
+      document.getElementById("kpiCritical").textContent = criticalCount;
+      document.getElementById("kpiMerged").textContent = mergedCount;
+      document.getElementById("kpiVerified").textContent = verifiedPct + "%";
+      document.getElementById("kpiBudget").textContent = "₹" + openBudget.toLocaleString("en-IN");
+
+      const visible = sortedAll.filter(t => {
+        if (catFilter !== "ALL" && t.category !== catFilter) return false;
+        if (currentRole === "tech" && teamFilter !== "ALL" && !(t.assignedTo || "").includes(teamFilter)) {
+          return false;
+        }
+        if (openOnly && t.status === "Resolved") return false;
+        if (search) {
+          const hay = `${t.id} ${t.room} ${t.title} ${t.category} ${t.assignedTo || ""}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:#475569;">No matching tickets found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(t => {
+        const score = typeof t.priorityScore === "number" ? t.priorityScore : computePriority(t);
+        const days = typeof t.daysPending === "number" ? t.daysPending : computeDaysPending(t.createdAt);
+        let tierClass = "";
+        if (t.status === "Resolved") tierClass = "resolved";
+        else if (score < 65) tierClass = "medium";
+        else if (score < 80) tierClass = "high";
+
+        const badgeText = t.status === "Resolved"
+          ? "✓ VERIFIED RESOLVED"
+          : `PRIORITY SCORE: ${score} / 100`;
+
+        const slaBadge = t.slaBreached
+          ? `<span class="sla-badge">⏰ SLA BREACHED (${settings.slaHours}h+)</span>`
+          : "";
+
+        const beforeImg = t.beforePhoto
+          ? `<img src="${t.beforePhoto}" alt="Before damage" />`
+          : "";
+
+        const afterImg = t.afterPhoto
+          ? `<img src="${t.afterPhoto}" alt="After fix" />`
+          : "";
+
+        const afterStamp = t.afterTimestamp
+          ? new Date(t.afterTimestamp).toLocaleString()
+          : "Audit Timestamp Logged";
+
+        const actionSlot = t.afterVerified
+          ? `<div class="proof-slot proof-after-done">
+               ✓ After-Fix Photo Verified<br>
+               <small>${escapeHtml(afterStamp)} • ${escapeHtml(t.resolvedBy || "")}</small>
+               ${t.notes ? `<br><small>${escapeHtml(t.notes)}</small>` : ""}
+               ${afterImg}
+             </div>`
+          : currentRole === "audit"
+            ? `<div class="proof-slot proof-after-pending" style="cursor:default;">⏳ Awaiting Technician Proof</div>`
+            : `<div class="proof-slot proof-after-pending" onclick="openVerifyModal('${escapeHtml(t.id)}')">
+                 + Upload Live Fix Photo<br><small>(Camera / File Proof to Close)</small>
+               </div>`;
+
+        const deleteBtn = currentRole === "admin"
+          ? `<button type="button" class="btn-danger-ghost" onclick="deleteTicket('${escapeHtml(t.id)}')">Delete</button>`
+          : "";
+
+        return `
+          <article class="ticket-card ${tierClass}">
+            <div class="ticket-top">
+              <div>
+                <div class="ticket-title">${escapeHtml(t.title)}</div>
+                <div class="ticket-meta">
+                  ${escapeHtml(t.id)} • <strong>${escapeHtml(t.room)}</strong> • ${escapeHtml(t.category)}
+                  • Assigned: <strong>${escapeHtml(t.assignedTo || "Maintenance")}</strong>
+                </div>
+              </div>
+              <div class="badge-stack">
+                <span class="priority-badge">${badgeText}</span>
+                ${slaBadge}
+                ${deleteBtn}
+              </div>
+            </div>
+
+            <div class="pill-row">
+              <span class="pill">👥 ${t.reports || 1} Report(s) Merged</span>
+              <span class="pill">🎓 ${t.students} Students Impacted</span>
+              <span class="pill">⚠️ Safety: ${t.safety}/10</span>
+              <span class="pill">⏱️ Age: ${days}d</span>
+              <span class="pill">💰 Est. ₹${t.cost}</span>
+            </div>
+
+            <div class="proof-grid">
+              <div class="proof-slot proof-before">
+                📷 Before Damage Photo<br><small>${escapeHtml(t.beforeLabel)}</small>
+                ${beforeImg}
+              </div>
+              ${actionSlot}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.addEventListener("online", async () => {
+      updateStatusBanner();
+      await flushOfflineQueue();
+      await fetchTicketsFromServer();
+    });
+
+    window.addEventListener("offline", () => {
+      updateStatusBanner();
+      showToast("Connection lost — offline auto-queue enabled.");
+    });
+
+    applyRoomFromQuery();
+    updateFormEstimates();
+    updateStatusBanner();
+    renderTickets();
+    fetchTicketsFromServer().then(flushOfflineQueue);
+    setInterval(fetchTicketsFromServer, 15000);
+  </script>
+</body>
+</html>

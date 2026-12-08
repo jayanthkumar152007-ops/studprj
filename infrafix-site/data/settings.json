@@ -1,0 +1,5 @@
+{
+  "webhookUrl": "",
+  "slaHours": 48,
+  "criticalThreshold": 80
+}

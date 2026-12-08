@@ -1,0 +1,79 @@
+[
+  {
+    "id": "TK-101",
+    "room": "BLOCK-B / LAB-2",
+    "category": "Electrical",
+    "title": "Exposed Live Switchboard Wire Near Front Desks",
+    "safety": 9,
+    "students": 60,
+    "reports": 7,
+    "createdAt": "2026-12-01T10:42:13.153148+00:00",
+    "cost": 850,
+    "status": "Open",
+    "assignedTo": "Ramesh K. (Electrical Lead)",
+    "source": "QR + Voice",
+    "beforeLabel": "Sparking 15A socket cover missing",
+    "beforePhoto": "",
+    "afterVerified": false,
+    "afterPhoto": "",
+    "afterTimestamp": "",
+    "resolvedBy": "",
+    "notes": "",
+    "history": [
+      "Created via QR Triage",
+      "4 duplicate reports auto-merged",
+      "Merged duplicate report (2026-12-03T10:48:40Z)",
+      "Merged duplicate report (2026-12-08T09:11:19Z)"
+    ]
+  },
+  {
+    "id": "TK-102",
+    "room": "BLOCK-C / WASHROOM-1",
+    "category": "Plumbing",
+    "title": "Burst Overhead Inlet Pipe Causing Slip Hazard",
+    "safety": 7,
+    "students": 80,
+    "reports": 3,
+    "createdAt": "2026-12-02T10:42:13.153148+00:00",
+    "cost": 1400,
+    "status": "Open",
+    "assignedTo": "Suresh M. (Plumbing & Water)",
+    "source": "QR Mobile",
+    "beforeLabel": "Water flooding corridor entrance",
+    "beforePhoto": "",
+    "afterVerified": false,
+    "afterPhoto": "",
+    "afterTimestamp": "",
+    "resolvedBy": "",
+    "notes": "",
+    "history": [
+      "Created via QR Triage",
+      "2 duplicate reports auto-merged"
+    ]
+  },
+  {
+    "id": "TK-103",
+    "room": "BLOCK-A / ROOM-104",
+    "category": "Structural",
+    "title": "Broken Window Latch & Cracked Glass Pane",
+    "safety": 6,
+    "students": 45,
+    "reports": 2,
+    "createdAt": "2026-11-30T10:42:13.153148+00:00",
+    "cost": 650,
+    "status": "Resolved",
+    "assignedTo": "Kiran P. (Civil & Furniture)",
+    "source": "QR Mobile",
+    "beforeLabel": "Loose pane on 1st floor window",
+    "beforePhoto": "",
+    "afterVerified": true,
+    "afterPhoto": "",
+    "afterTimestamp": "2026-12-03T04:42:13.153148+00:00",
+    "resolvedBy": "Kiran P. (Civil & Furniture)",
+    "notes": "Replaced latch and sealed cracked glass panel.",
+    "history": [
+      "Created via QR Triage",
+      "Verified with after-repair proof"
+    ]
+  }
+]
